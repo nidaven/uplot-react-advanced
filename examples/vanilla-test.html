@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vanilla uPlot Drag Test</title>
+  <link rel="stylesheet" href="../uPlot/dist/uPlot.min.css">
+</head>
+<body>
+  <h2>Vanilla uPlot - Should have drag-to-zoom</h2>
+  <div id="chart"></div>
+  
+  <script src="../uPlot/dist/uPlot.iife.js"></script>
+  <script>
+    // Generate same data as React demo
+    function generateData() {
+      const points = 50;
+      const timestamps = [];
+      const series1 = [];
+      const series2 = [];
+      
+      const now = Date.now() / 1000;
+      
+      for (let i = 0; i < points; i++) {
+        const timestamp = now - (points - i) * 60;
+        timestamps.push(timestamp);
+        series1.push(Math.sin(i / 10) * 50 + 100);
+        series2.push(Math.cos(i / 8) * 30 + 80);
+      }
+      
+      return [timestamps, series1, series2];
+    }
+
+    const data = generateData();
+
+    const options = {
+      width: 600,
+      height: 200,
+      scales: {
+        x: { time: true },
+      },
+      axes: [
+        { stroke: '#333', grid: { stroke: '#f0f0f0' } },
+        { stroke: '#333', grid: { stroke: '#f0f0f0' } },
+      ],
+      series: [
+        { label: 'Time' },
+        { 
+          label: 'CPU Usage',
+          stroke: '#ff4444',
+          width: 2,
+          points: { show: false },
+        },
+        { 
+          label: 'Memory Usage',
+          stroke: '#44ff44',
+          width: 2,
+          points: { show: false },
+        },
+      ],
+    };
+
+    const chart = new uPlot(options, data, document.getElementById('chart'));
+    
+    console.log('Vanilla chart created');
+  </script>
+</body>
+</html>
