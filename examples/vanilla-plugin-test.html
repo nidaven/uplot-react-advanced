@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vanilla uPlot Plugin Test</title>
+  <link rel="stylesheet" href="../uPlot/dist/uPlot.min.css">
+  <style>
+    #custom-legend {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Vanilla uPlot - Plugin Approach</h2>
+  <div id="chart"></div>
+  <div id="custom-legend">Custom Legend: Point <span id="point">latest</span></div>
+  
+  <script src="../uPlot/dist/uPlot.iife.js"></script>
+  <script>
+    // Generate same data as React demo
+    function generateData() {
+      const points = 50;
+      const timestamps = [];
+      const series1 = [];
+      const series2 = [];
+      
+      const now = Date.now() / 1000;
+      
+      for (let i = 0; i < points; i++) {
+        const timestamp = now - (points - i) * 60;
+        timestamps.push(timestamp);
+        series1.push(Math.sin(i / 10) * 50 + 100);
+        series2.push(Math.cos(i / 8) * 30 + 80);
+      }
+      
+      return [timestamps, series1, series2];
+    }
+
+    const data = generateData();
+    
+    // Create cursor tracking plugin exactly like uPlot docs
+    function customLegendPlugin() {
+      return {
+        hooks: {
+          setCursor: (u) => {
+            const idx = u.cursor.idx;
+            const pointEl = document.getElementById('point');
+            if (pointEl) {
+              pointEl.textContent = idx !== null && idx !== undefined ? idx : 'latest';
+            }
+            console.log('Plugin setCursor called:', idx);
+          }
+        }
+      };
+    }
+
+    const options = {
+      width: 600,
+      height: 200,
+      scales: {
+        x: { time: true },
+      },
+      axes: [
+        { stroke: '#333', grid: { stroke: '#f0f0f0' } },
+        { stroke: '#333', grid: { stroke: '#f0f0f0' } },
+      ],
+      series: [
+        { label: 'Time' },
+        { 
+          label: 'CPU Usage',
+          stroke: '#ff4444',
+          width: 2,
+          points: { show: false },
+        },
+        { 
+          label: 'Memory Usage',
+          stroke: '#44ff44',
+          width: 2,
+          points: { show: false },
+        },
+      ],
+      plugins: [customLegendPlugin()],
+      legend: { 
+        show: true,
+        live: true,
+      },
+    };
+
+    const chart = new uPlot(options, data, document.getElementById('chart'));
+    
+    console.log('Vanilla chart with plugin created');
+  </script>
+</body>
+</html>

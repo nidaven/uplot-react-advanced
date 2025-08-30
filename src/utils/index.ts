@@ -200,3 +200,7 @@ export function formatTime(timestamp: number, format = 'HH:mm:ss'): string {
       return date.toISOString();
   }
 }
+
+// Re-export data utilities
+export { generateTimeSeriesData } from './data';
+export type { DataGenerationOptions } from './data';

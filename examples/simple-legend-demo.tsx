@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { UPlotChart } from '../src/components/UPlotChart';
 import { UPlotProvider } from '../src/components/UPlotProvider';
 import type { AlignedData } from 'uplot';
@@ -26,6 +26,16 @@ export function SimpleLegendDemo() {
   const [cursorIndex, setCursorIndex] = useState<number | null>(null);
   const chartRef = useRef<any>(null);
 
+  // Create a plugin for cursor tracking like the official example
+  const cursorPlugin = useMemo(() => ({
+    hooks: {
+      setCursor: (u: any) => {
+        const idx = u.cursor.idx;
+        setCursorIndex(idx !== null && idx !== undefined ? idx : null);
+      }
+    }
+  }), []);
+
   const options = useMemo(() => ({
     width: 600,
     height: 200,
@@ -51,12 +61,14 @@ export function SimpleLegendDemo() {
         points: { show: false },
       },
     ],
-  }), []);
+    plugins: [cursorPlugin],
+    legend: { 
+      show: true,
+      live: true, // This makes values update on cursor hover
+    },
+  }), [cursorPlugin]);
 
-  const handleCursorChange = (chart: any) => {
-    console.log('Cursor changed:', chart.cursor.idx);
-    setCursorIndex(chart.cursor.idx);
-  };
+  // Using plugin approach instead of manual event handling
 
   const currentValues = useMemo(() => {
     const idx = cursorIndex ?? data[0].length - 1;
@@ -93,10 +105,6 @@ export function SimpleLegendDemo() {
             ref={chartRef}
             data={data} 
             options={options}
-            onSetCursor={handleCursorChange}
-            syncKey="simple-legend-demo"
-            syncCursor={true}
-            syncZoom={true}
           />
           
           <div className="mt-4 flex gap-4">
@@ -112,7 +120,7 @@ export function SimpleLegendDemo() {
               Time: {currentValues.timestamp}
             </div>
             <div className="text-gray-500">
-              Point: {cursorIndex ?? 'latest'}
+              Point: {cursorIndex ?? 'latest'} (State: {cursorIndex})
             </div>
           </div>
         </div>

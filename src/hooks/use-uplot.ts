@@ -166,8 +166,12 @@ export function useUPlot({
         });
       }
       
-      // Set up event handlers
-      setupEventHandlers(chart);
+      // Don't set up event handlers when using plugins - they handle it themselves
+      if (!memoizedOptions.options.plugins?.length) {
+        setupEventHandlers(chart);
+      } else {
+        console.log('Skipping setupEventHandlers because plugins are present');
+      }
       
       // Mark as ready
       setIsReady(true);
@@ -219,20 +223,23 @@ export function useUPlot({
   
   // Setup event handlers
   const setupEventHandlers = useCallback((chart: uPlot) => {
-    // Add hooks for callbacks - preserve existing hooks and append ours
+    console.log('setupEventHandlers called', { onSetCursor: !!onSetCursor });
+    
+    // Simple approach - just push our callbacks
     if (onSetSelect) {
-      const existingSetSelect = chart.hooks.setSelect || [];
-      chart.hooks.setSelect = [...existingSetSelect, onSetSelect];
+      chart.hooks.setSelect = chart.hooks.setSelect || [];
+      chart.hooks.setSelect.push(onSetSelect);
     }
     
     if (onSetCursor) {
-      const existingSetCursor = chart.hooks.setCursor || [];
-      chart.hooks.setCursor = [...existingSetCursor, onSetCursor];
+      console.log('Adding setCursor hook');
+      chart.hooks.setCursor = chart.hooks.setCursor || [];
+      chart.hooks.setCursor.push(onSetCursor);
     }
     
     if (onSetScale) {
-      const existingSetScale = chart.hooks.setScale || [];
-      chart.hooks.setScale = [...existingSetScale, (u, scaleKey) => onSetScale(u, scaleKey)];
+      chart.hooks.setScale = chart.hooks.setScale || [];
+      chart.hooks.setScale.push((u, scaleKey) => onSetScale(u, scaleKey));
     }
   }, [onSetSelect, onSetCursor, onSetScale]);
   
@@ -298,6 +305,8 @@ export function useUPlot({
       previousDataRef.current = data;
     }
   }, [data, resetScales, throttledDataUpdate]);
+  
+  // Remove separate event handler effect - now done during chart creation
   
   // Resize observer effect
   useEffect(() => {

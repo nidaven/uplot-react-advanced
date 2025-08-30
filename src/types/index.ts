@@ -131,3 +131,6 @@ export type MemoizedOptions = {
   hash: string;
   timestamp: number;
 };
+
+// Re-export chart-specific types
+export * from './chart';
