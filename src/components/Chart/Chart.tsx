@@ -47,11 +47,21 @@ export function Chart({
   
   // Create final options with configured plugins
   const finalOptions = useMemo(() => {
+    const originalPlugins = options.plugins || [];
+    
+    // If no configured plugins, preserve original options exactly UNLESS disableBuiltinPlugins is true
+    if (configuredPlugins.length === 0 && !disableBuiltinPlugins) {
+      return options;
+    }
+    
+    // If configured plugins exist or builtin plugins disabled, merge them
+    const allPlugins = [...originalPlugins, ...configuredPlugins];
+    
     return {
       ...options,
-      plugins: [...(options.plugins || []), ...configuredPlugins]
+      plugins: allPlugins
     };
-  }, [options, configuredPlugins]);
+  }, [options, configuredPlugins, disableBuiltinPlugins]);
 
   useEffect(() => {
     console.log('Effect running', { 
